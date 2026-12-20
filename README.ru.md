@@ -24,7 +24,7 @@ Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) при к�
 2. В `Settings → Pages → Build and deployment → Source` выберите **GitHub Actions**.
 3. Запустите workflow заново (`Actions → Deploy to GitHub Pages → Run workflow`) или просто сделайте пуш.
 
-Адрес по умолчанию: `https://<владелец>.github.io/horizon-2051/`. Подробности и другие хостинги в [DEPLOY.md](DEPLOY.md).
+Адрес по умолчанию: `https://<владелец>.github.io/horizon-2051/`. Подробности и другие хостинги в [DEPLOY.ru.md](DEPLOY.ru.md).
 
 ## Файлы
 
@@ -33,7 +33,7 @@ Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) при к�
 - `core.js`: состояние, расчёты, тексты, экспорт (CSV, Markdown, Mermaid, JSON, Cypher).
 - `views.js`: шесть видов (карточки, цепочка, матрица, «солнце», плитки, граф).
 - `app.js`: интерфейс.
-- `dist/`: самодостаточная копия для хостинга (шрифты рядом, теги для соцсетей). Собирается `build_dist.py`, см. `DEPLOY.md`.
+- `dist/`: самодостаточная копия для хостинга (шрифты рядом, теги для соцсетей). Собирается `build_dist.py`, см. `DEPLOY.ru.md`.
 - `og/`: исходник картинки для превью ссылки.
 - `.github/workflows/pages.yml`: выкладка на GitHub Pages.
 

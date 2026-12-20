@@ -11,7 +11,6 @@
     document.documentElement.lang = S.lang;
     document.querySelectorAll("[data-i]").forEach(e => (e.textContent = H.t(e.dataset.i)));
     $("#q").placeholder = H.t("search");
-    $("#calib-l").title = H.t("calTip");
     $("#q").setAttribute("aria-label", H.t("search"));
     document.querySelectorAll("#lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)));
     document.querySelectorAll("#scen button").forEach(b => { b.textContent = H.t(b.dataset.scen); b.setAttribute("aria-pressed", String(b.dataset.scen === S.scen)); });
@@ -196,7 +195,6 @@
     $("#tip").hidden = true;
     renderLegend(); renderInds(); renderTabs(); renderDyn(); renderViews(); renderDrawer(); renderExport(); renderDis(); renderIntro();
     $("#patterns").checked = S.patterns;
-    $("#calib").checked = S.cal;
   }
   H.render = render;
 
@@ -278,7 +276,6 @@
   document.addEventListener("change", e => {
     const t = e.target;
     if (t.id === "patterns") S.patterns = t.checked;
-    else if (t.id === "calib") S.cal = t.checked;
     else if (t.dataset.ctl === "sort") S.sort = t.value;
     else if (t.dataset.ctl === "expand") S.expand = t.checked;
     else if (t.name === "xs") { X.scope = t.value; renderExport(); return; }

@@ -39,7 +39,7 @@ The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds
 2. Go to `Settings → Pages → Build and deployment → Source` and choose **GitHub Actions**.
 3. Re-run the workflow (`Actions → Deploy to GitHub Pages → Run workflow`) or push a commit.
 
-The default address is `https://<owner>.github.io/horizon-2051/`. For other hosts see [DEPLOY.md](DEPLOY.md) (in Russian).
+The default address is `https://<owner>.github.io/horizon-2051/`. For other hosts see [DEPLOY.md](DEPLOY.md).
 
 ## Files
 
