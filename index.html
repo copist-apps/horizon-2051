@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horizon 2051</title>
+<meta name="claude:search" content="Interactive learning simulation of how AI, machines and robots help or replace human work over 25 years, with eleven worked chains: rice, livestock, fish, software, machines and games, energy, microelectronics, construction, repair, health, education and finance, over 25 years to 2051. Pick a year, filter by industry and level, compare six views (cards, chain, matrix, sunburst, treemap, graph) and copy the data as CSV, Markdown, Mermaid or Neo4j Cypher. Also known as an automation atlas or AI labor map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Onest:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <pattern id="pat1" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#F5C400"/><circle cx="2" cy="2" r="1.4" fill="#14171B"/><circle cx="6" cy="6" r="1.4" fill="#14171B"/></pattern>
+  <pattern id="pat2" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#7B3FE4"/><path d="M-2 2l4-4M0 8l8-8M6 10l4-4" stroke="#fff" stroke-opacity=".65" stroke-width="1.6"/></pattern>
+  <pattern id="pat3" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#0E8F52"/><path d="M0 4h8M4 0v8" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/></pattern>
+</defs></svg>
+
+<div class="page">
+  <header class="head">
+    <div class="head-t">
+      <h1>Horizon 2051</h1>
+      <p class="sub" data-i="sub"></p>
+      <p class="lead" data-i="lead"></p>
+    </div>
+    <div class="head-a">
+      <div class="seg" id="lang" role="group" aria-label="Language">
+        <button data-lang="ru" aria-pressed="true">RU</button><button data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button class="btn" id="open-dis" data-i="disBtn"></button>
+      <button class="btn primary" id="open-export" data-i="exportBtn"></button>
+    </div>
+  </header>
+
+  <details class="howto panel" open>
+    <summary data-i="howto"></summary>
+    <div class="howto-g">
+      <p data-i="h1"></p><p data-i="h2"></p><p data-i="h4"></p><p data-i="h3"></p>
+    </div>
+  </details>
+
+  <section class="filters panel" aria-label="Filters">
+    <div class="f-g"><span class="lbl" data-i="branch"></span><div class="chips" id="cases"></div></div>
+    <div class="f-g"><span class="lbl" data-i="inds"></span><div class="chips" id="inds"></div></div>
+    <div class="f-g"><span class="lbl" data-i="kind"></span>
+      <div class="seg" id="kind" role="group">
+        <button data-kind="kAll" data-kindv="all"></button><button data-kind="kCompute" data-kindv="compute"></button><button data-kind="kEmb" data-kindv="embodied"></button>
+      </div>
+    </div>
+    <div class="f-g grow"><label class="lbl" for="q" data-i="search"></label><input type="search" id="q" autocomplete="off"></div>
+    <div class="f-g"><button class="btn" id="reset" hidden></button></div>
+    <div class="f-g checks">
+      <label class="chk"><input type="checkbox" id="patterns"> <span data-i="patterns"></span></label>
+      <label class="chk" id="calib-l"><input type="checkbox" id="calib"> <span data-i="calChk"></span></label>
+    </div>
+  </section>
+
+  <section class="dyn panel" aria-label="Dynamics">
+    <div class="dyn-l">
+      <h2 data-i="dyn"></h2>
+      <p class="hint" data-i="dynHint"></p>
+      <div class="dyn-chart" id="dchart"></div>
+    </div>
+    <div class="dyn-r" id="dsum" aria-live="polite"></div>
+  </section>
+
+  <div class="tl" id="tl">
+    <div class="tl-row">
+      <button class="btn primary" id="play" aria-pressed="false"></button>
+      <div class="tl-year"><span data-i="year"></span><output id="yout" for="year">2036</output></div>
+      <div class="tl-slider">
+        <input type="range" id="year" min="2026" max="2051" step="1" value="2036" aria-label="Year">
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <div class="scen-wrap"><span class="lbl" data-i="scen"></span>
+        <div class="seg" id="scen" role="group">
+          <button data-scen="slow"></button><button data-scen="base"></button><button data-scen="fast"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend" id="legend" role="group"></div>
+
+  <div class="tabs-wrap">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <p class="vhint" id="vhint"></p>
+    <div class="tabs second" id="tabs2" role="tablist" hidden></div>
+  </div>
+
+  <div class="layout" id="layout">
+    <main id="panes" class="panes"></main>
+    <aside id="drawer" class="drawer panel" hidden aria-label="Details"></aside>
+  </div>
+
+  <footer class="foot" data-i="foot"></footer>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="xt">
+  <div class="modal-in panel">
+    <div class="modal-h"><h2 id="xt" data-i="exportTitle"></h2><button class="x" data-xclose="1" aria-label="Close">×</button></div>
+    <div class="tabs" id="xtabs" role="tablist"></div>
+    <p class="hint" id="xuse"></p>
+    <div class="xscope" id="xscope"></div>
+    <textarea id="xtext" readonly spellcheck="false" aria-label="Export text"></textarea>
+    <div class="modal-f"><span class="hint" id="xmeta"></span>
+      <div><button class="btn" id="xdl" hidden data-i="download"></button> <button class="btn primary" id="xcopy" data-i="copy"></button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="imodal" role="dialog" aria-modal="true" aria-labelledby="it">
+  <div class="modal-in panel intro">
+    <div class="modal-h"><h2 id="it" data-i="introTitle"></h2><button class="x" data-iclose="1" aria-label="Close">×</button></div>
+    <p data-i="introP1"></p>
+    <p class="warn" data-i="introP2"></p>
+    <div class="modal-f"><button class="btn primary" id="intro-dis" data-i="introOpen"></button><button class="btn" data-iclose="1" data-i="introClose"></button></div>
+  </div>
+</div>
+<div class="modal" id="dmodal" hidden role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="modal-in panel dis">
+    <div class="modal-h"><h2 id="dt" data-i="disTitle"></h2><button class="x" data-dclose="1" aria-label="Close">×</button></div>
+    <div id="dbody"></div>
+  </div>
+</div>
+<div id="tip" class="tip" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
