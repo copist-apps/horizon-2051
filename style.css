@@ -383,3 +383,12 @@ h1 { margin: 0; font-size: 40px; line-height: 1.05; font-weight: 700; letter-spa
 .grp-l[aria-pressed="true"] { background: var(--ink); color: #fff; }
 
 .dr-cal { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: #343a42; background: var(--soft); border-radius: 10px; padding: 8px 10px; }
+
+.dis-tbl { margin-top: 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.dis-tbl table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.35; min-width: 640px; }
+.dis-tbl th, .dis-tbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.dis-tbl th:first-child, .dis-tbl td:first-child, .dis-tbl th:last-child, .dis-tbl td.tl { text-align: left; }
+.dis-tbl td.tl { white-space: normal; min-width: 180px; }
+.dis-tbl th { background: var(--soft); font-weight: 600; position: sticky; top: 0; }
+.dis-tbl tr:last-child td { border-bottom: 0; }
+.dis-cap { margin: 6px 0 0; font-size: 13px !important; color: var(--mute); }

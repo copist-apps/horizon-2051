@@ -158,12 +158,26 @@
     $("#xdl").hidden = window.self !== window.top;
   }
   function renderIntro() { $("#imodal").hidden = !IN.open; }
+  function calTable() {
+    const ru = H.li() === 0, rows = Object.keys(H.BTOS).map(sec => {
+      const v = H.BTOS[sec], vals = v.filter(x => x != null), rate = vals.reduce((p, c) => p + c, 0) / vals.length;
+      const lag = Math.max(0, Math.round((H.CAL.target - rate) / H.CAL.pace)), ex = H.BTOS_EXACT[sec] || [false, false];
+      const inds = H.INDUSTRIES.filter(i => i.cal.sec === sec).map(i => H.x(i.sh));
+      return { sec, v, rate, lag, ex, inds };
+    }).sort((p, q) => q.rate - p.rate);
+    const n = (x, exact) => x == null ? "—" : (exact ? "" : "≈ ") + String(x).replace(".", ru ? "," : ".");
+    const head = ru ? ["Сектор (NAICS)", "Фирмы, %", "Занятые, %", "Среднее, %", "Задержка, лет", "Уровень 1 с", "Наши отрасли"] : ["Sector (NAICS)", "Firms, %", "Employment, %", "Mean, %", "Delay, years", "Level 1 from", "Our branches"];
+    const body = rows.map(r => `<tr><td>${esc(H.x(H.BTOS_NAMES[r.sec]))}${r.sec === "sw" ? "" : ` <span class="mono">${esc(r.sec)}</span>`}</td><td>${n(r.v[0], r.ex[0])}</td><td>${n(r.v[1], r.ex[1])}</td>` +
+      `<td>${String(Math.round(r.rate * 10) / 10).replace(".", ru ? "," : ".")}</td><td>${r.lag}</td><td>${H.CAL.from + r.lag}</td><td class="tl">${esc(r.inds.join(", "))}</td></tr>`).join("");
+    const cap = ru ? "Значения со знаком ≈ считаны с рисунка работы, остальные названы в её тексте. Для ПО это доля разработчиков, а не фирм. Задержка = округлённое (50 − среднее) / 6." : "Values marked ≈ are read off the paper's figure; the others are quoted in its text. For software it is the share of developers, not firms. Delay = rounded (50 − mean) / 6.";
+    return `<div class="dis-tbl"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div><p class="dis-cap">${esc(cap)}</p>`;
+  }
   function renderDis() {
     const m = $("#dmodal");
     m.hidden = !D.open;
     if (!D.open) return;
     $("#dbody").innerHTML = H.DIS.map(s => `<section><h3>${esc(H.x(s.h))}</h3><p>${esc(H.x(s.p))}</p>` +
-      (s.links ? `<ul class="dis-links">${s.links.map(k => `<li><a href="${esc(k.u)}" target="_blank" rel="noopener noreferrer">${esc(H.x(k.t))}</a>${H.x(k.n) ? ` <span>${esc(H.x(k.n))}</span>` : ""}</li>`).join("")}</ul>` : "") + `</section>`).join("");
+      (s.cal ? calTable() : "") + (s.links ? `<ul class="dis-links">${s.links.map(k => `<li><a href="${esc(k.u)}" target="_blank" rel="noopener noreferrer">${esc(H.x(k.t))}</a>${H.x(k.n) ? ` <span>${esc(H.x(k.n))}</span>` : ""}</li>`).join("")}</ul>` : "") + `</section>`).join("");
   }
   function toast(msg) {
     const t = $("#toast");

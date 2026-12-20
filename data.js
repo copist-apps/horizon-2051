@@ -1603,6 +1603,15 @@ H.indById = Object.fromEntries(H.INDUSTRIES.map(i => [i.id, i]));
     "51": [38, 54], "54": [34, 45], "61": [31, 40], "52": [30, 41], "62": [21, 26], "56": [17, 22], "42": [14, 21], "22": [14, 29],
     "44-45": [13, 15], "31-33": [13, 18], "81": [10, 19], "23": [10, 17], "72": [8.5, 12], "21": [8, 12], "48-49": [8, 26], "11": [5.5, null], "sw": [79, null]
   };
+  H.BTOS_NAMES = {
+    "51": ["Информация", "Information"], "54": ["Профессиональные услуги", "Professional services"], "61": ["Образование", "Education"], "52": ["Финансы и страхование", "Finance and insurance"],
+    "62": ["Здравоохранение", "Health care"], "56": ["Административные услуги и отходы", "Administrative and waste services"], "42": ["Оптовая торговля", "Wholesale trade"], "22": ["Коммунальные услуги", "Utilities"],
+    "44-45": ["Розничная торговля", "Retail trade"], "31-33": ["Производство", "Manufacturing"], "81": ["Прочие услуги (включая ремонт)", "Other services (incl. repair)"], "23": ["Строительство", "Construction"],
+    "72": ["Гостиницы и общепит", "Accommodation and food"], "21": ["Добыча", "Mining and oil and gas"], "48-49": ["Транспорт и склады", "Transportation and warehousing"], "11": ["Сельское хозяйство и рыболовство", "Agriculture and fishing"],
+    "sw": ["Разработчики ПО (Stack Overflow)", "Software developers (Stack Overflow)"]
+  };
+  /* [firm value quoted in the paper's text, employment value quoted in the text]; everything else is read off the figure */
+  H.BTOS_EXACT = { "51": [true, true], "54": [true, false], "61": [true, false], "52": [true, false], "sw": [true, false] };
   H.CAL = { pace: 6, target: 50, from: 2026 };
   const SEC = { SCI: "54", AGR: "11", MFG: "31-33", TRN: "48-49", RET: "44-45", FSV: "72", WST: "56", LVS: "11", VET: "54", MEA: "31-33", FSH: "11", AQU: "11", FPR: "42",
     SWD: "sw", MCH: "31-33", GAM: "51", EXT: "21", PWR: "22", ECN: "23", CHD: "54", SEM: "31-33", SME: "31-33", DSN: "54", BLD: "23", CIV: "23", TRD: "23", FAC: "56",
