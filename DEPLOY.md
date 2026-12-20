@@ -13,8 +13,8 @@ python3 build_dist.py --url https://ваш-домен.example/horizon-2051/
 
 ## 2. Загрузить `dist/`
 - **Cloudflare Pages:** создать проект и загрузить папку `dist` (файл `_headers` с кэшем подхватится).
+- **GitHub Pages:** готовый workflow `.github/workflows/pages.yml` собирает `dist/` и выкладывает при каждом пуше в `main`. Нужно сделать репозиторий публичным (на бесплатном тарифе организации Pages для приватных недоступны) и выбрать `Settings → Pages → Source: GitHub Actions`. Адрес берётся автоматически, `--url` указывать не нужно.
 - **Netlify:** перетащить папку `dist` на netlify.com/drop или `netlify deploy --dir dist --prod`.
-- **GitHub Pages:** положить содержимое `dist/` в ветку `gh-pages` или в папку `docs/`.
 - **Свой сервер:** любой nginx или Caddy, достаточно раздавать файлы; включите gzip или brotli.
 
 Вес: около 256 КБ скриптов и стилей (около 80 КБ в сжатом виде), 112 КБ шрифтов, картинка для соцсетей около 70 КБ.
