@@ -120,7 +120,8 @@
     H.resetTips();
     const panes = $("#panes");
     panes.className = "panes" + (S.compare ? " two" : "");
-    panes.innerHTML = `<div class="pane" id="p1"></div>` + (S.compare ? `<div class="pane" id="p2"></div>` : "");
+    /* the frames stay in place: the constellations update themselves inside instead of being redrawn */
+    if (panes.children.length !== (S.compare ? 2 : 1)) panes.innerHTML = `<div class="pane" id="p1"></div>` + (S.compare ? `<div class="pane" id="p2"></div>` : "");
     H.views[S.view]($("#p1"));
     if (S.compare) H.views[S.view2]($("#p2"));
   }
@@ -213,6 +214,7 @@
 
   /* ---------- main render ---------- */
   function renderPlay() {
+    H.playing = !!timer;
     $("#play").textContent = timer ? "❚❚ " + H.t("stop") : "▶ " + H.t("play");
     $("#play").setAttribute("aria-pressed", String(!!timer));
     $("#dsum").setAttribute("aria-live", timer ? "off" : "polite"); /* no announcement at every step */
@@ -247,7 +249,7 @@
   function endPassive() { passive = false; if (auto) stopPlay(); }
   function held() {
     const f = document.activeElement;
-    return document.hidden || IN.open || D.open || X.open || !$("#tip").hidden || !!(f && f.closest("#panes, #legend"));
+    return document.hidden || IN.open || D.open || X.open || !$("#tip").hidden || !!(f && f.matches(":focus-visible") && f.closest("#panes, #legend"));
   }
   function step() {
     if (auto && held()) { next(SOON); return; }
@@ -413,7 +415,7 @@
   });
   document.addEventListener("focusout", () => { tipEl.hidden = true; tipFor = null; });
   addEventListener("scroll", () => { tipEl.hidden = true; tipFor = null; }, { passive: true });
-  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (["tree", "graph"].includes(S.view) || (S.compare && ["tree", "graph"].includes(S.view2))) renderViews(); }, 200); });
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === "tree" || (S.compare && S.view2 === "tree")) renderViews(); }, 200); });
 
   // static milestone ticks
   $("#ticks").innerHTML = H.MILESTONES.map(y => `<button data-ms="${y}" style="left:${((y - H.Y0) / (H.Y1 - H.Y0)) * 100}%">${y}</button>`).join("");

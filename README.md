@@ -16,7 +16,7 @@ An interactive learning simulation of how AI and robots could change human work 
 ## What is on the map
 
 - **Chains:** rice, livestock, poultry, fish, software with machines and games, energy, microelectronics, construction, repair, health, education, finance. Each chain runs from its start to its end and every step is split into tasks (cognitive or physical, routine or not).
-- **Views:** cards, chain, matrix, sunburst, treemap and graph, plus a year slider (2026–2051) and three paces of change.
+- **Views:** cards, chain, matrix, sunburst, treemap and constellations, plus a year slider (2026–2051) and three paces of change.
 - **Passive play:** the years run once by themselves, five seconds each, when the dynamics chart scrolls into view. Any change you make stops it; it does not start if the system asks for reduced motion.
 - **Filters:** by branch, NAICS sector, level, AI type (computation or machines) and free-text search.
 - **Export:** CSV, Markdown, two kinds of Mermaid, JSON and a Cypher script for Neo4j, for the current selection or the whole set.
@@ -40,6 +40,7 @@ Open `http://localhost:8051/`.
 | `data.js` | industries, activities, tasks and the 2026 calibration to survey data |
 | `core.js` | state, calculations, texts, exports |
 | `views.js` | the six views |
+| `sky.js` | ready-made star positions for the constellations; made by `build_sky.js`, run it after changing activities or their links |
 | `app.js` | the interface |
 | `dist/` | a self-contained copy for hosting (fonts alongside, social-preview tags) |
 | `build_dist.py` | builds `dist/` with the public address |

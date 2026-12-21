@@ -26,7 +26,7 @@ jobs:
 
       - name: Check scripts
         run: |
-          for f in data.js core.js views.js app.js; do node --check "$f"; done
+          for f in data.js core.js sky.js views.js app.js; do node --check "$f"; done
 
       - name: Build dist with the real site address
         run: python3 build_dist.py --url "${{ steps.pages.outputs.base_url }}/"

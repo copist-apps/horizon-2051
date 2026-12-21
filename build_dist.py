@@ -16,7 +16,7 @@ if url != "__SITE_URL__" and not url.endswith("/"):
 root = pathlib.Path(__file__).parent
 dist = root / "dist"
 dist.mkdir(exist_ok=True)
-for f in ["style.css", "data.js", "core.js", "views.js", "app.js"]:
+for f in ["style.css", "data.js", "core.js", "sky.js", "views.js", "app.js"]:
     shutil.copy(root / f, dist / f)
 
 html = (root / "index.html").read_text(encoding="utf8")
