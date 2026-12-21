@@ -2,7 +2,7 @@
 (function () {
   const S = H.S, esc = H.esc, $ = s => document.querySelector(s);
   const VIEWS = [["cards", "vCards", "hCards"], ["chain", "vChain", "hChain"], ["matrix", "vMatrix", "hMatrix"], ["sun", "vSun", "hSun"], ["tree", "vTree", "hTree"], ["graph", "vGraph", "hGraph"]];
-  const D = { open: false }, IN = { open: true };
+  const D = { open: false }, IN = { open: true }, F = { open: false };
   const X = { open: false, fmt: "csv", scope: "sel", tasks: false };
   let timer = null;
 
@@ -47,6 +47,22 @@
       `<button class="chip ghost" data-ind="*" ${S.inds.size === all.length ? "disabled" : ""}>${H.t("allInds")}</button>`;
     $("#reset").hidden = !H.filtersOn();
     $("#reset").textContent = H.t("reset");
+    renderFilterBox();
+  }
+  /* compact by default: search only; filters that are on stay named under it */
+  function renderFilterBox() {
+    const on = [], add = (k, v) => on.push(`<span><small>${H.t(k)}:</small> ${esc(v)}</span>`);
+    const names = (all, set) => { const p = all.filter(i => set.has(i.id)); return p.length > 2 ? `${p.length} ${H.t("of")} ${all.length}` : p.map(i => H.x(i.sh)).join(", "); };
+    if (S.cases.size < H.CASES.length) {
+      const g = H.GROUPS.find(g => { const cs = H.CASES.filter(c => c.grp === g.id); return cs.length === S.cases.size && cs.every(c => S.cases.has(c.id)); });
+      add("branch", g ? H.x(g.name) : names(H.CASES, S.cases));
+    }
+    if (S.inds.size < H.INDUSTRIES.length) add("inds", names(H.INDUSTRIES, S.inds));
+    if (S.kind !== "all") add("kind", H.t(S.kind === "compute" ? "kCompute" : "kEmb"));
+    $("#fmore").hidden = !F.open;
+    $("#ftoggle").setAttribute("aria-expanded", String(F.open));
+    $("#fsum").hidden = F.open || !on.length;
+    $("#fsum").innerHTML = on.join("");
   }
   function renderTabs() {
     const tab = (cur, attr) => VIEWS.map(([id, n]) => `<button role="tab" class="tab" ${attr}="${id}" aria-selected="${cur === id}">${H.t(n)}</button>`).join("");
@@ -83,11 +99,18 @@
       `<div class="dc-x">${H.MILESTONES.map(y => `<span>${y}</span>`).join("")}</div>`;
   }
   function renderDynYear() {
-    const cur = pts[S.year - H.Y0], ai = Math.round(H.aiShare(cur)), left = ((S.year - H.Y0) / (H.Y1 - H.Y0)) * 100 + "%";
-    $("#dchart").classList.toggle("playing", !!timer);
-    $("#dchart .dcur").style.left = $("#dchart .dc-flag").style.left = left;
-    $("#dchart .dc-flag").textContent = S.year;
-    $("#dsum").setAttribute("aria-live", timer ? "off" : "polite");
+    const cur = pts[S.year - H.Y0], ai = Math.round(H.aiShare(cur)), line = $("#dchart .dcur"), flag = $("#dchart .dc-flag");
+    const put = (y, ms) => {
+      const left = ((y - H.Y0) / (H.Y1 - H.Y0)) * 100 + "%";
+      line.style.transition = flag.style.transition = ms ? `left ${ms}ms linear` : "none";
+      line.style.left = left;
+      flag.style.left = `clamp(23px, ${left}, calc(100% - 23px))`; /* the label stays whole at both ends */
+    };
+    /* while playing, the marker glides from this year to the next and arrives when the year changes */
+    const glide = timer && !calm && S.year < H.Y1 && (!auto || rewound), rest = Math.max(0, Math.min(STEP, due - performance.now()));
+    put(glide ? S.year + 1 - rest / STEP : S.year, 0);
+    if (glide) { void line.offsetWidth; put(S.year + 1, rest); }
+    flag.textContent = S.year;
     $("#dsum").innerHTML = `<div class="ds-head"><b>${S.year}</b> · ${H.t("aiTakes")} <b>${ai}%</b> ${H.t("time")}<small title="${esc(H.t("aiHint"))}"> ⓘ</small></div>` +
       H.LEVELS.map(l => `<div class="ds-row">${H.badge(l.n, "sm")}<span>${esc(H.x(l.name))}</span><b>${Math.round(cur[l.n])}%</b></div>`).join("");
   }
@@ -192,6 +215,7 @@
   function renderPlay() {
     $("#play").textContent = timer ? "❚❚ " + H.t("stop") : "▶ " + H.t("play");
     $("#play").setAttribute("aria-pressed", String(!!timer));
+    $("#dsum").setAttribute("aria-live", timer ? "off" : "polite"); /* no announcement at every step */
   }
   /* only what depends on the year: a play step */
   function renderYear() {
@@ -214,22 +238,24 @@
   /* Passive play: one run from the first year, started when the dynamics chart scrolls into view.
      Any change made by hand ends it for good (see render); scrolling away, a dialog, a hidden tab,
      a tooltip or keyboard focus on the map only hold it. Not started when reduced motion is requested. */
-  const STEP = 650;
-  let passive = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  let auto = false, rewound = false;
-  function startPlay(isAuto) { stopPlay(); auto = isAuto; timer = setInterval(step, STEP); }
-  function stopPlay() { clearInterval(timer); timer = null; auto = false; }
+  const STEP = 5000, SOON = 500; /* ms per year; ms before the passive run starts or a held one is checked again */
+  const calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let passive = !calm, auto = false, rewound = false, due = 0;
+  function next(ms) { clearTimeout(timer); due = performance.now() + ms; timer = setTimeout(step, ms); }
+  function startPlay(isAuto) { auto = isAuto; next(auto && !rewound ? SOON : STEP); }
+  function stopPlay() { clearTimeout(timer); timer = null; auto = false; }
   function endPassive() { passive = false; if (auto) stopPlay(); }
   function held() {
     const f = document.activeElement;
     return document.hidden || IN.open || D.open || X.open || !$("#tip").hidden || !!(f && f.closest("#panes, #legend"));
   }
   function step() {
-    if (auto && held()) return;
+    if (auto && held()) { next(SOON); return; }
     if (auto && !rewound) { rewound = true; S.year = H.Y0; }
     else if (S.year < H.Y1) S.year++;
+    if (S.year < H.Y1) next(STEP);
+    else { if (auto) passive = false; stopPlay(); }
     renderYear();
-    if (S.year >= H.Y1) { if (auto) passive = false; stopPlay(); renderPlay(); }
   }
   function togglePlay() {
     if (timer) { stopPlay(); render(); return; }
@@ -241,8 +267,8 @@
     new IntersectionObserver((es, io) => {
       if (!passive) { io.disconnect(); return; }
       const seen = es[es.length - 1].intersectionRatio >= .6;
-      if (seen && !timer) { startPlay(true); renderPlay(); }
-      else if (!seen && auto) { stopPlay(); renderPlay(); }
+      if (seen && !timer) { startPlay(true); renderPlay(); renderDynYear(); }
+      else if (!seen && auto) { stopPlay(); renderPlay(); renderDynYear(); }
     }, { threshold: .6 }).observe($("#dchart"));
   }
 
@@ -278,6 +304,7 @@
     if ((el = t.closest("[data-lang]"))) { S.lang = el.dataset.lang; H.syncLangUrl(S.lang); render(true); return; }
     if ((el = t.closest("[data-ms]"))) { S.year = +el.dataset.ms; stopPlay(); render(); return; }
     if (t.closest("#play")) { togglePlay(); return; }
+    if (t.closest("#ftoggle")) { F.open = !F.open; renderFilterBox(); return; }
     if (t.closest("#reset")) { S.cases = new Set(H.CASES.map(c => c.id)); S.levels = new Set([0, 1, 2, 3]); S.inds = new Set(H.INDUSTRIES.map(i => i.id)); S.kind = "all"; S.q = ""; S.extras = true; $("#q").value = ""; render(); return; }
     if (t.closest("#open-export")) { X.open = true; renderExport(); $("#xtext").focus(); return; }
     if (t.closest("#intro-dis")) { IN.open = false; D.open = true; renderIntro(); renderDis(); $("#dmodal .x").focus(); return; }

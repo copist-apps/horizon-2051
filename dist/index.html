@@ -59,6 +59,13 @@
   </details>
 
   <section class="filters panel" aria-label="Filters">
+    <div class="f-top">
+      <input type="search" id="q" autocomplete="off">
+      <button class="btn" id="ftoggle" aria-expanded="false" aria-controls="fmore"><span data-i="filters"></span></button>
+      <button class="btn" id="reset" hidden></button>
+    </div>
+    <p class="f-sum" id="fsum" hidden></p>
+    <div class="f-more" id="fmore" hidden>
     <div class="f-g"><span class="lbl" data-i="branch"></span><div class="chips" id="cases"></div></div>
     <div class="f-g"><span class="lbl" data-i="inds"></span><div class="chips" id="inds"></div></div>
     <div class="f-g"><span class="lbl" data-i="kind"></span>
@@ -66,10 +73,9 @@
         <button data-kind="kAll" data-kindv="all"></button><button data-kind="kCompute" data-kindv="compute"></button><button data-kind="kEmb" data-kindv="embodied"></button>
       </div>
     </div>
-    <div class="f-g grow"><label class="lbl" for="q" data-i="search"></label><input type="search" id="q" autocomplete="off"></div>
-    <div class="f-g"><button class="btn" id="reset" hidden></button></div>
     <div class="f-g checks">
       <label class="chk"><input type="checkbox" id="patterns"> <span data-i="patterns"></span></label>
+    </div>
     </div>
   </section>
 

@@ -17,6 +17,7 @@ An interactive learning simulation of how AI and robots could change human work 
 
 - **Chains:** rice, livestock, poultry, fish, software with machines and games, energy, microelectronics, construction, repair, health, education, finance. Each chain runs from its start to its end and every step is split into tasks (cognitive or physical, routine or not).
 - **Views:** cards, chain, matrix, sunburst, treemap and graph, plus a year slider (2026–2051) and three paces of change.
+- **Passive play:** the years run once by themselves, five seconds each, when the dynamics chart scrolls into view. Any change you make stops it; it does not start if the system asks for reduced motion.
 - **Filters:** by branch, NAICS sector, level, AI type (computation or machines) and free-text search.
 - **Export:** CSV, Markdown, two kinds of Mermaid, JSON and a Cypher script for Neo4j, for the current selection or the whole set.
 - **Language:** English or Russian, chosen from the browser language. Add `?lang=ru` or `?lang=en` to the address to override. Nothing is stored in cookies or local storage.

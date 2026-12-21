@@ -116,11 +116,18 @@ h1 { margin: 0; font-size: 40px; line-height: 1.05; font-weight: 700; letter-spa
 .pat .badge.lv2, .pat .mc.lv2, .pat .tm-leaf.lv2, .pat .badge.lv3, .pat .mc.lv3, .pat .tm-leaf.lv3 { text-shadow: 0 0 3px #000, 0 0 3px #000; }
 
 /* filters */
-.filters { display: flex; flex-wrap: wrap; gap: 14px 24px; padding: 14px 16px; margin: 12px 0; align-items: flex-start; }
+.filters { padding: 12px 16px; margin: 12px 0; }
+.f-top { display: flex; flex-wrap: wrap; gap: 8px; }
+#ftoggle::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
+#ftoggle[aria-expanded="true"]::after { transform: translateY(1px) rotate(225deg); }
+.f-sum { margin: 8px 0 0; font-size: 14px; }
+.f-sum span { margin-right: 18px; }
+.f-sum small { font-size: inherit; color: var(--mute); }
+.f-more { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.f-more[hidden] { display: none; }
 .f-g { min-width: 0; }
-.f-g.grow { flex: 1 1 260px; }
-.f-g.checks { display: flex; flex-direction: column; gap: 8px; }
-#q { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: #fff; font-size: 15px; }
+.f-g.checks { min-height: 40px; display: flex; align-items: center; }
+#q { flex: 1 1 160px; min-width: 0; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: #fff; font-size: 15px; }
 #q::placeholder { color: #7a838d; }
 
 /* dynamics */
@@ -133,7 +140,6 @@ h1 { margin: 0; font-size: 40px; line-height: 1.05; font-weight: 700; letter-spa
 .dl { fill: var(--c); stroke: #fff; stroke-width: .6; vector-effect: non-scaling-stroke; }
 .dcur { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
 .dc-flag { position: absolute; top: 4px; transform: translateX(-50%); background: var(--ink); color: #fff; font: 600 12px var(--mono); padding: 1px 6px; border-radius: 6px; pointer-events: none; }
-.playing .dcur, .playing .dc-flag { transition: left .65s linear; }
 .dc-x { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--mute); font-family: var(--mono); padding-top: 2px; }
 .dyn-r { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
 .ds-head { font-size: 15px; margin-bottom: 4px; }
