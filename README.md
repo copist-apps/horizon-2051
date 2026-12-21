@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-An interactive learning simulation of how AI and robots could change human work by 2051. It covers 11 chains and 153 activities, each rated on four levels, and every activity carries NAICS and SOC codes.
+An interactive learning simulation of how AI and robots could change human work by 2051. It covers 12 chains and 164 activities, each rated on four levels, and every activity carries NAICS and SOC codes.
 
 | Level | Meaning | Colour |
 |---|---|---|
@@ -15,7 +15,7 @@ An interactive learning simulation of how AI and robots could change human work 
 
 ## What is on the map
 
-- **Chains:** rice, livestock, fish, software with machines and games, energy, microelectronics, construction, repair, health, education, finance. Each chain runs from its start to its end and every step is split into tasks (cognitive or physical, routine or not).
+- **Chains:** rice, livestock, poultry, fish, software with machines and games, energy, microelectronics, construction, repair, health, education, finance. Each chain runs from its start to its end and every step is split into tasks (cognitive or physical, routine or not).
 - **Views:** cards, chain, matrix, sunburst, treemap and graph, plus a year slider (2026–2051) and three paces of change.
 - **Filters:** by branch, NAICS sector, level, AI type (computation or machines) and free-text search.
 - **Export:** CSV, Markdown, two kinds of Mermaid, JSON and a Cypher script for Neo4j, for the current selection or the whole set.
@@ -30,16 +30,6 @@ python3 -m http.server 8051
 ```
 
 Open `http://localhost:8051/`.
-
-## Hosting on GitHub Pages
-
-The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds `dist/` with the real site address and deploys it to GitHub Pages on every push to `main`. To make it work:
-
-1. The repository must be public (GitHub Pages is not available for private repositories on a free organization plan).
-2. Go to `Settings → Pages → Build and deployment → Source` and choose **GitHub Actions**.
-3. Re-run the workflow (`Actions → Deploy to GitHub Pages → Run workflow`) or push a commit.
-
-The default address is `https://<owner>.github.io/horizon-2051/`. For other hosts see [DEPLOY.md](DEPLOY.md).
 
 ## Files
 

@@ -25,10 +25,10 @@ html = re.sub(r'<link rel="preconnect"[^>]*>\n', "", html)
 html = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>\n', '<link rel="stylesheet" href="fonts.css">\n', html)
 assert "googleapis" not in html and "gstatic" not in html
 
-title = "Horizon 2051: как ИИ и роботы меняют труд людей"
-desc = ("Интерактивная учебная симуляция: 153 вида деятельности в одиннадцати цепочках, "
-        "где к 2051 году ИИ помогает людям, а где заменяет их. Оценки после 2026 года предложены ИИ, это не прогноз.")
-alt = "Диаграмма долей рабочего времени по уровням автоматизации от 2026 до 2051 года"
+title = "Horizon 2051: how AI and robots are changing human work"
+desc = ("An interactive learning simulation: 164 activities in 12 chains, showing where by 2051 AI helps people "
+        "and where it replaces them. Estimates after 2026 are suggested by AI, not a forecast.")
+alt = "Chart of the share of working time by automation level, 2026 to 2051"
 meta = f'''<meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -41,8 +41,8 @@ meta = f'''<meta name="description" content="{desc}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{alt}">
-<meta property="og:locale" content="ru_RU">
-<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">

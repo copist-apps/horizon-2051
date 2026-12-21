@@ -15,6 +15,7 @@
     document.querySelectorAll("#lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)));
     document.querySelectorAll("#scen button").forEach(b => { b.textContent = H.t(b.dataset.scen); b.setAttribute("aria-pressed", String(b.dataset.scen === S.scen)); });
     $("#scen").title = H.t("scenHint");
+    document.querySelectorAll("[data-ititle]").forEach(e => { e.title = H.t(e.dataset.ititle); e.setAttribute("aria-label", e.title); });
     document.querySelectorAll("#kind button").forEach(b => { b.textContent = H.t(b.dataset.kind); b.setAttribute("aria-pressed", String(b.dataset.kindv === S.kind)); });
   }
 

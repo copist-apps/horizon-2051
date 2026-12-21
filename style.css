@@ -392,3 +392,10 @@ h1 { margin: 0; font-size: 40px; line-height: 1.05; font-weight: 700; letter-spa
 .dis-tbl th { background: var(--soft); font-weight: 600; position: sticky; top: 0; }
 .dis-tbl tr:last-child td { border-bottom: 0; }
 .dis-cap { margin: 6px 0 0; font-size: 13px !important; color: var(--mute); }
+
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; padding: 0; color: var(--ink); text-decoration: none; }
+.foot { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.foot-l { display: inline-flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.foot-l a { display: inline-flex; gap: 6px; align-items: center; color: var(--mute); text-underline-offset: 2px; }
+.foot-l a:hover { color: var(--ink); }
+.foot-l .gh-i { flex: none; }

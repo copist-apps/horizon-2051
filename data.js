@@ -18,6 +18,7 @@ H.LEVELS = [
 H.CASES = [
   { id: "rice", grp: "food", name: ["Еда: рис от поля до стола", "Food: rice, field to table"], sh: ["Еда: рис", "Food: rice"], linear: true },
   { id: "lvs", grp: "food", name: ["Еда: скот, от генетики до магазина", "Food: livestock, from genetics to the shop"], sh: ["Еда: скот", "Food: livestock"], linear: false },
+  { id: "pou", grp: "food", name: ["Еда: птица, от инкубатора до магазина", "Food: poultry, from hatchery to the shop"], sh: ["Еда: птица", "Food: poultry"], linear: false },
   { id: "fish", grp: "food", name: ["Еда: рыба, от лова до магазина", "Food: fish, from catch to the shop"], sh: ["Еда: рыба", "Food: fish"], linear: false },
   { id: "sw", grp: "tech", name: ["ПО, машины и игры: от идеи до релиза", "Software, machines and games: idea to release"], sh: ["ПО, машины, игры", "Software, machines, games"], linear: false },
   { id: "nrg", grp: "tech", name: ["Энергетика: от недр до розетки", "Energy: from the ground to the socket"], sh: ["Энергетика", "Energy"], linear: false },
@@ -45,6 +46,9 @@ H.INDUSTRIES = [
   { id: "LVS", case: "lvs", naics: "112", name: ["Животноводство", "Livestock farming"], sh: ["Ферма", "Farm"] },
   { id: "VET", case: "lvs", naics: "541940", name: ["Ветеринарные услуги", "Veterinary services"], sh: ["Ветеринария", "Veterinary"] },
   { id: "MEA", case: "lvs", naics: "3115; 3116", name: ["Переработка мяса и молока", "Meat and dairy processing"], sh: ["Мясо и молоко", "Meat and dairy"] },
+  { id: "POU", case: "pou", naics: "1123", name: ["Птицеводство", "Poultry and egg production"], sh: ["Птицеферма", "Poultry farm"] },
+  { id: "PVT", case: "pou", naics: "541940", name: ["Ветеринарные услуги для птицы", "Veterinary services for poultry"], sh: ["Ветеринар птицы", "Poultry vet"] },
+  { id: "PPR", case: "pou", naics: "311615; 4244", name: ["Переработка птицы и яиц", "Poultry and egg processing"], sh: ["Птица: завод", "Poultry plant"] },
   { id: "FSH", case: "fish", naics: "114", name: ["Рыбный промысел", "Commercial fishing"], sh: ["Промысел", "Fishing"] },
   { id: "AQU", case: "fish", naics: "1125", name: ["Аквакультура", "Aquaculture"], sh: ["Аквакультура", "Aquaculture"] },
   { id: "FPR", case: "fish", naics: "3117; 4244", name: ["Порт, переработка и торговля рыбой", "Port, processing and seafood trade"], sh: ["Рыба: порт и завод", "Seafood: port and plant"] },
@@ -88,6 +92,9 @@ H.STAGES = [
   { id: "l1", case: "lvs", name: ["1 · Генетика, корма, здоровье", "1 · Genetics, feed, health"] },
   { id: "l2", case: "lvs", name: ["2 · Ферма", "2 · The farm"] },
   { id: "l3", case: "lvs", name: ["3 · Перевозка и переработка", "3 · Transport and processing"] },
+  { id: "p1", case: "pou", name: ["1 · Племенное дело, корма, здоровье", "1 · Breeding, feed, health"] },
+  { id: "p2", case: "pou", name: ["2 · Птичник", "2 · The poultry house"] },
+  { id: "p3", case: "pou", name: ["3 · Вылов, переработка, яйцо", "3 · Catching, processing, eggs"] },
   { id: "f1", case: "fish", name: ["1 · Запасы, флот, мальки", "1 · Stocks, fleet, fry"] },
   { id: "f2", case: "fish", name: ["2 · Лов и разведение", "2 · Catching and farming"] },
   { id: "f3", case: "fish", name: ["3 · Порт, переработка, рынок", "3 · Port, processing, market"] },
@@ -908,6 +915,116 @@ H.indById = Object.fromEntries(H.INDUSTRIES.map(i => [i.id, i]));
       t("Инспекции, аудиты, работа с нарушениями", "Inspections, audits, handling violations", "CN", 30, "0 2029:1 2044:2", "LLM"),
       t("Отзыв продукции и коммуникация", "Recalls and communication", "CN", 15, "1", "LLM")]);
 
+  /* ===== Branch: poultry (chickens and turkeys). AI-suggested options. ===== */
+  A("pgen", "POU", "p1", 1, ["Племенное дело и инкубатор", "Breeding and hatchery"], ["Инкубатор", "Hatchery"], "112340; 541714", "19-1011; 45-2093",
+    ["Вывести племенных птиц, заложить яйца в инкубатор и вырастить здоровых цыплят и индюшат.", "Breeding parent flocks, setting eggs and hatching healthy chicks and poults."],
+    ["Инкубаторы с автоматическим поворотом яиц и камерами давно работают; сортировка яиц и вакцинация цыплят автоматизируются, а цели селекции остаются за людьми.", "Incubators with automatic egg turning and cameras have run for a long time; egg sorting and chick vaccination are being automated, while breeding goals stay a human decision."],
+    ["Селекционер и технолог инкубатора, работающие с данными", "Breeder and hatchery technologist who work with data"], null, [
+      t("Геномная оценка и подбор линий", "Genomic scoring and line selection", "CR", 25, "1 2027:2 2034:3", "BIO ML"),
+      t("Закладка яиц, овоскопирование, управление инкубатором", "Egg setting, candling, incubator control", "PR", 30, "2 2029:3", "CV IOT"),
+      t("Сортировка цыплят, вакцинация, упаковка в ящики", "Chick sorting, vaccination, boxing", "PR", 25, "1 2030:2 2040:3", "ARM CV"),
+      t("Цели селекции: здоровье, благополучие, продуктивность", "Breeding goals: health, welfare, productivity", "CN", 20, "1", "LLM")]);
+
+  A("pfeed", "POU", "p1", 2, ["Корма и кормление птицы", "Poultry feed and feeding"], ["Корма", "Feed"], "311119; 112320", "45-2093; 19-1011",
+    ["Составить рацион для птицы и вовремя накормить её.", "Formulating the ration for birds and feeding them on time."],
+    ["Программы считают рацион по цене и составу, линии кормления в птичниках уже автоматические; закупка и качество зерна остаются за людьми.", "Software formulates rations by price and composition and feeding lines in poultry houses are already automatic; buying and grain quality stay with people."],
+    ["Зоотехник-нутрициолог, проверяющий рекомендации модели", "Nutritionist who checks the model's advice"], null, [
+      t("Составление рациона по цене и составу", "Ration formulation by price and composition", "CR", 30, "1 2027:2", "ML"),
+      t("Кормление: линии, бункеры, поилки", "Feeding: lines, hoppers, drinkers", "PR", 30, "2 2028:3", "IOT"),
+      t("Закупка зерна и добавок, цены", "Buying grain and additives, prices", "CN", 20, "1 2036:2", "ML LLM"),
+      t("Контроль качества корма: влажность, микотоксины", "Feed quality control: moisture, mycotoxins", "PN", 20, "0 2031:1 2040:2", "CV IOT")]);
+
+  A("pvet", "PVT", "p1", 3, ["Ветеринар и биозащита птицы", "Poultry vet and biosecurity"], ["Ветеринар", "Vet"], "541940", "29-1131; 31-9096",
+    ["Следить за здоровьем стада, вакцинировать и не пустить болезни на ферму.", "Watching flock health, vaccinating and keeping disease off the farm."],
+    ["Камеры и микрофоны улавливают кашель и вялость птицы раньше человека; решения при вспышке птичьего гриппа, включая уничтожение стада, принимают люди и власти.", "Cameras and microphones pick up coughing and listlessness before a person does; decisions during an avian flu outbreak, including culling a flock, are made by people and authorities."],
+    ["Ветеринар птицефабрики, ведущий здоровье стада по данным", "Poultry vet who manages flock health from data"],
+    ["Птичий грипп: решения об уничтожении стада регулируются и остаются на втором уровне.", "Avian flu: culling decisions are regulated and stay at level 2."], [
+      t("Выявление болезней по камерам, звуку и данным датчиков", "Detecting disease from cameras, sound and sensor data", "CR", 30, "1 2027:2 2034:3", "CV ML IOT"),
+      t("Вакцинация стада и взятие проб", "Flock vaccination and sampling", "PN", 25, "0 2034:1 2046:2", "ARM MOB"),
+      t("Биозащита: дезинфекция, зонирование, контроль доступа", "Biosecurity: disinfection, zoning, access control", "PN", 20, "1 2030:2", "MOB CV"),
+      t("Вспышка болезни: решения, карантин, уничтожение стада", "Outbreak: decisions, quarantine, culling", "CN", 15, "1 2042:2", "ML LLM"),
+      t("Записи, рецепты, отчёты", "Records, prescriptions, reports", "CR", 10, "1 2027:2 2032:3", "LLM")]);
+
+  A("pmgmt", "POU", "p1", 4, ["Управление птицефабрикой и договоры", "Poultry farm management and contracts"], ["Управление", "Management"], "1123", "11-9013; 13-1021",
+    ["Решить, сколько птицы растить, по каким договорам и как управлять рисками.", "Deciding how many birds to raise, under which contracts, and how to manage risk."],
+    ["Учёт, отчётность и прогноз цен на яйцо и мясо идут через программы; договоры с переработчиком и решения о рисках остаются за владельцем.", "Accounting, reporting and egg and meat price forecasts run through software; contracts with the processor and risk decisions stay with the owner."],
+    ["Руководитель фермы, управляющий данными и договорами", "Farm manager who runs data and contracts"], null, [
+      t("Учёт, отчётность, ветеринарные и налоговые бумаги", "Accounting, reporting, vet and tax paperwork", "CR", 30, "1 2027:2 2033:3", "LLM"),
+      t("Прогноз цен на яйцо и мясо, план партий", "Egg and meat price forecasts, flock planning", "CN", 25, "1 2034:2", "ML"),
+      t("Люди и договоры: смены, переработчик, торговые сети", "People and contracts: shifts, processor, retailers", "CN", 25, "1", "LLM"),
+      t("Решения об инвестициях и расширении", "Investment and expansion decisions", "CN", 20, "1 2042:2", "LLM")]);
+
+  A("pbroil", "POU", "p2", 5, ["Бройлеры: птичник", "Broilers: the poultry house"], ["Бройлеры", "Broilers"], "112320", "45-2093; 11-9013",
+    ["Вырастить мясных цыплят за 5–7 недель: климат, корм, вода, чистота.", "Raising meat chickens in 5–7 weeks: climate, feed, water, cleanliness."],
+    ["Климат, корм и вода в больших птичниках уже управляются автоматически; камеры следят за весом и поведением; уборка падежа и подстилки в основном ручная.", "Climate, feed and water in large houses are already controlled automatically; cameras track weight and behaviour; removing dead birds and litter is mostly manual."],
+    ["Оператор птичника, работающий по подсказкам системы", "Poultry-house operator working from the system's alerts"], null, [
+      t("Климат, вентиляция, свет, кормление, вода", "Climate, ventilation, lighting, feeding, water", "PR", 30, "2 2029:3", "IOT ML"),
+      t("Наблюдение: вес, поведение, болезни по камерам и звуку", "Monitoring: weight, behaviour, disease via cameras and sound", "CR", 25, "1 2027:2", "CV ML"),
+      t("Обход птичника, уборка падежа", "Walking the house, removing dead birds", "PN", 20, "0 2032:1 2042:2", "MOB CV"),
+      t("Подстилка и уборка после партии", "Litter and clean-out between flocks", "PR", 15, "1 2030:2 2038:3", "MOB ARM"),
+      t("Решения по партии: сроки, вывоз, корректировки", "Flock decisions: timing, pick-up, adjustments", "CN", 10, "1 2040:2", "ML")]);
+
+  A("player", "POU", "p2", 6, ["Несушки: яйцо", "Laying hens: eggs"], ["Несушки", "Layers"], "112310", "45-2093; 11-9013",
+    ["Содержать кур-несушек и собирать яйца: клетки или свободное содержание, свет, корм, здоровье.", "Keeping laying hens and collecting eggs: cages or free-range, light, feed, health."],
+    ["Сбор яиц на конвейер и климат уже автоматизированы; при напольном и свободном содержании птице нужно больше ухода; выбор системы зависит от закона и покупателей.", "Egg collection onto a belt and climate are already automated; floor and free-range systems need more care; the choice of housing depends on law and buyers."],
+    ["Технолог яичной фермы и оператор систем", "Egg-farm technologist and systems operator"],
+    ["Система содержания (клетки, напольное, свободный выгул) задаёт, сколько работы остаётся людям.", "The housing system (cages, floor, free-range) sets how much work stays with people."], [
+      t("Сбор яиц на конвейер", "Collecting eggs onto the belt", "PR", 30, "2 2028:3", "IOT ARM"),
+      t("Климат, свет, корм, вода", "Climate, light, feed, water", "PR", 20, "2 2029:3", "IOT ML"),
+      t("Здоровье и яйценоскость по данным", "Health and lay rate from data", "CR", 20, "1 2027:2", "CV ML"),
+      t("Уборка помёта, обход при напольном содержании", "Manure removal, rounds in floor systems", "PN", 20, "1 2032:2", "MOB"),
+      t("Решения: система содержания, обновление стада", "Decisions: housing system, flock renewal", "CN", 10, "1 2042:2", "ML LLM")]);
+
+  A("pturk", "POU", "p2", 7, ["Индейки: выращивание и осеменение", "Turkeys: growing and insemination"], ["Индейки", "Turkeys"], "112330", "45-2093; 11-9013",
+    ["Растить индеек до большого веса; племенных индеек осеменяют вручную.", "Raising turkeys to a large weight; breeder turkeys are inseminated by hand."],
+    ["Птицы тяжелее и крупнее кур, и работа с ними сложнее: автоматизация климата и кормления близка к куриной, а осеменение и обращение с живой птицей остаются ручными.", "Birds are heavier and larger than chickens and harder to handle: climate and feeding automation is close to chicken houses, while insemination and handling live birds stay manual."],
+    ["Оператор индюшатника и специалист по размножению", "Turkey-house operator and breeding specialist"],
+    ["Тяжёлая живая птица: ручной труд замещается медленнее, чем у кур.", "Heavy live birds: manual work is replaced more slowly than with chickens."], [
+      t("Климат, вентиляция, кормление, вода", "Climate, ventilation, feeding, water", "PR", 25, "2 2030:3", "IOT ML"),
+      t("Наблюдение за здоровьем и весом", "Monitoring health and weight", "CR", 20, "1 2027:2", "CV ML"),
+      t("Искусственное осеменение племенных индеек", "Artificial insemination of breeder turkeys", "PN", 20, "0 2040:1 2050:2", "ARM CV"),
+      t("Обращение с тяжёлой птицей: осмотр, сортировка", "Handling heavy birds: checks, sorting", "PN", 20, "0 2036:1 2046:2", "MOB ARM"),
+      t("Подстилка и уборка", "Litter and clean-out", "PR", 15, "1 2030:2 2038:3", "MOB")]);
+
+  A("pcatch", "POU", "p3", 8, ["Вылов и перевозка птицы", "Catching and hauling birds"], ["Вылов", "Catching"], "115210; 484230", "45-2093; 53-3032",
+    ["Выловить птицу ночью, посадить в ящики и довезти до завода без травм.", "Catching birds at night, crating them and delivering them to the plant without injury."],
+    ["Машины для вылова уже есть на крупных фермах, но на многих работают бригады; автономные грузовики придут раньше, чем автоматизация посадки.", "Catching machines already exist on large farms, but crews still do the work on many; autonomous trucks will arrive before loading is automated."],
+    ["Оператор машины для вылова и диспетчер перевозки живой птицы", "Catching-machine operator and live-bird transport dispatcher"],
+    ["Живая птица: присмотр за условиями в пути и благополучием может держать вид на втором уровне.", "Live birds: watching conditions and welfare in transit can keep this at level 2."], [
+      t("Вылов и посадка в ящики", "Catching and crating", "PN", 35, "0 2031:1 2042:2", "ARM MOB"),
+      t("Вождение по маршруту", "Driving the route", "PR", 30, "1 2030:2", "AV"),
+      t("Контроль птицы в пути: жара, стресс, травмы", "Watching birds in transit: heat, stress, injuries", "CR", 15, "1 2028:2", "IOT CV"),
+      t("Маршрут, окна приёма, документы", "Route, receiving slots, paperwork", "CR", 20, "1 2027:2 2033:3", "ML LLM")]);
+
+  A("pslaug", "PPR", "p3", 9, ["Забой и разделка птицы", "Poultry slaughter and cutting"], ["Забой и разделка", "Slaughter and cutting"], "311615", "51-3022; 51-3023",
+    ["Принять птицу, забить, ощипать, разделать на части и упаковать.", "Receiving birds, slaughter, plucking, cutting into parts and packing."],
+    ["Сильно механизированные линии работают давно; зрение сортирует и оценивает тушки; подвеска живой птицы и обвалка остаются тяжёлой ручной работой.", "Highly mechanised lines have run for a long time; vision sorts and grades carcasses; shackling live birds and deboning remain hard manual work."],
+    ["Технолог линии и оператор роботизированных станций", "Line technologist and robotic-cell operator"],
+    ["Физический нестандартный труд: обвалка бедра и крыла остаётся ручной дольше, чем упаковка.", "Physical non-routine work: deboning thighs and wings stays manual longer than packing."], [
+      t("Подвеска птицы, оглушение, забой", "Shackling, stunning, slaughter", "PN", 20, "0 2034:1 2046:2", "ARM CV"),
+      t("Обвалка и разделка на части", "Deboning and cutting into parts", "PN", 30, "0 2030:1 2040:2", "ARM CV"),
+      t("Оценка тушки и контроль качества по снимкам", "Carcass grading and quality control from images", "PR", 20, "1 2027:2 2033:3", "CV ML"),
+      t("Упаковка, взвешивание, маркировка", "Packing, weighing, labelling", "PR", 20, "2 2028:3", "ARM CV"),
+      t("Мойка и санитария линии", "Washing and line sanitation", "PN", 10, "1 2030:2 2038:3", "MOB")]);
+
+  A("peggs", "PPR", "p3", 10, ["Яйцо: сортировка и упаковка", "Eggs: grading and packing"], ["Яйцо", "Eggs"], "424440; 311999", "45-2041; 53-7062",
+    ["Помыть яйца, просветить, отсортировать по весу и качеству и упаковать.", "Washing eggs, candling, sorting by weight and quality, and packing."],
+    ["Линии сортировки и упаковки яиц автоматизированы много лет; камеры находят трещины и пятна; люди работают на наладке и в лаборатории.", "Egg grading and packing lines have been automated for many years; cameras find cracks and stains; people work on setup and in the lab."],
+    ["Оператор линии сортировки и контролёр качества", "Grading-line operator and quality controller"], null, [
+      t("Мойка, овоскопия, сортировка по весу и качеству", "Washing, candling, grading by weight and quality", "PR", 35, "2 2027:3", "CV IOT"),
+      t("Упаковка и палетирование", "Packing and palletising", "PR", 30, "2 2028:3", "ARM CV"),
+      t("Лаборатория: анализы, сальмонелла", "Lab tests, salmonella", "CR", 15, "1 2027:2 2033:3", "ML"),
+      t("Наладка, уход за линией, санитария", "Line setup, care and sanitation", "PN", 20, "1 2031:2", "MOB")]);
+
+  A("pqc", "PPR", "p3", 11, ["Безопасность и прослеживаемость птицы и яиц", "Poultry and egg safety and traceability"], ["Безопасность", "Safety"], "541380; 311615", "45-2011; 19-1012",
+    ["Проверить, что мясо птицы и яйца безопасны, и знать, откуда каждая партия.", "Checking that poultry meat and eggs are safe and knowing where each batch came from."],
+    ["Метки партий и базы данных связывают продукт с птичником; анализы на сальмонеллу и кампилобактер и инспекции остаются за людьми.", "Batch tags and databases link a product to its poultry house; salmonella and campylobacter tests and inspections stay with people."],
+    ["Инспектор безопасности пищевых продуктов, работающий с данными", "Food safety inspector working with data"], null, [
+      t("Прослеживаемость партий: метки и записи", "Batch traceability: tags and records", "CR", 30, "1 2027:2 2033:3", "IOT ML"),
+      t("Лабораторные анализы и выявление отклонений", "Lab tests and anomaly detection", "CR", 25, "1 2027:2", "ML CV"),
+      t("Инспекции, аудиты, работа с нарушениями", "Inspections, audits, handling violations", "CN", 30, "0 2029:1 2044:2", "LLM"),
+      t("Отзыв продукции и коммуникация", "Recalls and communication", "CN", 15, "1", "LLM")]);
+
   /* ===== Branch: fish (tuna, pollock, aquaculture). AI-suggested options. ===== */
   A("fstock", "FSH", "f1", 1, ["Оценка запасов и квоты", "Stock assessment and quotas"], ["Запасы и квоты", "Stocks and quotas"], "541690; 924110", "19-1023; 19-2041",
     ["Понять, сколько рыбы в море, и решить, сколько можно ловить.", "Working out how much fish is in the sea and how much may be caught."],
@@ -1613,7 +1730,7 @@ H.indById = Object.fromEntries(H.INDUSTRIES.map(i => [i.id, i]));
   /* [firm value quoted in the paper's text, employment value quoted in the text]; everything else is read off the figure */
   H.BTOS_EXACT = { "51": [true, true], "54": [true, false], "61": [true, false], "52": [true, false], "sw": [true, false] };
   H.CAL = { pace: 6, target: 50, from: 2026 };
-  const SEC = { SCI: "54", AGR: "11", MFG: "31-33", TRN: "48-49", RET: "44-45", FSV: "72", WST: "56", LVS: "11", VET: "54", MEA: "31-33", FSH: "11", AQU: "11", FPR: "42",
+  const SEC = { SCI: "54", AGR: "11", MFG: "31-33", TRN: "48-49", RET: "44-45", FSV: "72", WST: "56", LVS: "11", VET: "54", MEA: "31-33", POU: "11", PVT: "54", PPR: "31-33", FSH: "11", AQU: "11", FPR: "42",
     SWD: "sw", MCH: "31-33", GAM: "51", EXT: "21", PWR: "22", ECN: "23", CHD: "54", SEM: "31-33", SME: "31-33", DSN: "54", BLD: "23", CIV: "23", TRD: "23", FAC: "56",
     AMB: "62", HOS: "62", CAR: "62", PHM: "31-33", K12: "61", HED: "61", OTH: "61", BNK: "52", SEC: "52", INS: "52", ACC: "54", AUT: "81", ELE: "81", IND: "81", HOM: "23", PRT: "42" };
   const AIK = ["LLM", "ML", "CV", "BIO", "GEN", "AGT", "SIM"];
