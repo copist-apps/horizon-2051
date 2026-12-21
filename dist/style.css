@@ -442,6 +442,7 @@ h1 { margin: 0; font-size: 40px; line-height: 1.05; font-weight: 700; letter-spa
 .dis-tbl td.tl { white-space: normal; min-width: 180px; }
 .dis-tbl th { background: var(--soft); font-weight: 600; position: sticky; top: 0; }
 .dis-tbl tr:last-child td { border-bottom: 0; }
+.dis-tbl td.cur { font-weight: 700; }
 .dis-cap { margin: 6px 0 0; font-size: 13px !important; color: var(--mute); }
 
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; padding: 0; color: var(--ink); text-decoration: none; }

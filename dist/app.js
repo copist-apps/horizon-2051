@@ -132,8 +132,9 @@
     const src = sw ? "Stack Overflow 2025" : "Census BTOS";
     if (!S.cal) return ru ? "Поправка выключена: показаны исходные оценки." : "Adjustment is off: original estimates are shown.";
     const use = ru ? `Использование ИИ ≈ ${String(c.rate).replace(".", ",")}% (${where}, ${src}).` : `AI use ≈ ${c.rate}% (${where}, ${src}).`;
-    if (!c.lag) return use + (ru ? " Сдвига нет." : " No delay.");
-    return use + (ru ? ` Задачи с ИИ-вычислениями получают уровень 1 не раньше ${c.enter} года (базовый темп).` : ` Tasks driven by AI compute reach level 1 no earlier than ${c.enter} (base pace).`);
+    const p = c[S.scen], pace = H.CAL.pace[S.scen];
+    if (!p.lag) return use + (ru ? " Сдвига нет." : " No delay.");
+    return use + (ru ? ` Задачи с ИИ-вычислениями получают уровень 1 не раньше ${p.enter} года (темп: ${H.t(S.scen).toLowerCase()}, ${pace} п. в год).` : ` Tasks driven by AI compute reach level 1 no earlier than ${p.enter} (pace: ${H.t(S.scen).toLowerCase()}, ${pace} points a year).`);
   }
   function renderDrawer() {
     const dr = $("#drawer"), a = S.sel && H.byId[S.sel];
@@ -188,15 +189,15 @@
   function calTable() {
     const ru = H.li() === 0, rows = Object.keys(H.BTOS).map(sec => {
       const v = H.BTOS[sec], vals = v.filter(x => x != null), rate = vals.reduce((p, c) => p + c, 0) / vals.length;
-      const lag = Math.max(0, Math.round((H.CAL.target - rate) / H.CAL.pace)), ex = H.BTOS_EXACT[sec] || [false, false];
+      const ent = Object.keys(H.CAL.pace).map(sc => [sc, H.CAL.from + H.calLag(rate, sc)]), ex = H.BTOS_EXACT[sec] || [false, false];
       const inds = H.INDUSTRIES.filter(i => i.cal.sec === sec).map(i => H.x(i.sh));
-      return { sec, v, rate, lag, ex, inds };
+      return { sec, v, rate, ent, ex, inds };
     }).sort((p, q) => q.rate - p.rate);
     const n = (x, exact) => x == null ? "—" : (exact ? "" : "≈ ") + String(x).replace(".", ru ? "," : ".");
-    const head = ru ? ["Сектор (NAICS)", "Фирмы, %", "Занятые, %", "Среднее, %", "Задержка, лет", "Уровень 1 с", "Наши отрасли"] : ["Sector (NAICS)", "Firms, %", "Employment, %", "Mean, %", "Delay, years", "Level 1 from", "Our branches"];
+    const head = ru ? ["Сектор (NAICS)", "Фирмы, %", "Занятые, %", "Среднее, %", "С года: медл.", "базовый", "быстрый", "Наши отрасли"] : ["Sector (NAICS)", "Firms, %", "Employment, %", "Mean, %", "From: slow", "base", "fast", "Our branches"];
     const body = rows.map(r => `<tr><td>${esc(H.x(H.BTOS_NAMES[r.sec]))}${r.sec === "sw" ? "" : ` <span class="mono">${esc(r.sec)}</span>`}</td><td>${n(r.v[0], r.ex[0])}</td><td>${n(r.v[1], r.ex[1])}</td>` +
-      `<td>${String(Math.round(r.rate * 10) / 10).replace(".", ru ? "," : ".")}</td><td>${r.lag}</td><td>${H.CAL.from + r.lag}</td><td class="tl">${esc(r.inds.join(", "))}</td></tr>`).join("");
-    const cap = ru ? "Значения со знаком ≈ считаны с рисунка работы, остальные названы в её тексте. Для ПО это доля участников опроса, которые уже используют ИИ (сумма трёх ответов), а не доля фирм. Задержка = округлённое (50 − среднее) / 6." : "Values marked ≈ are read off the paper's figure; the others are quoted in its text. For software it is the share of survey respondents who already use AI (three answers added up), not of firms. Delay = rounded (50 − mean) / 6.";
+      `<td>${String(Math.round(r.rate * 10) / 10).replace(".", ru ? "," : ".")}</td>${r.ent.map(([sc, y]) => `<td${sc === S.scen ? ' class="cur"' : ""}>${y}</td>`).join("")}<td class="tl">${esc(r.inds.join(", "))}</td></tr>`).join("");
+    const cap = ru ? "Значения со знаком ≈ считаны с рисунка работы, остальные названы в её тексте. Для ПО это доля участников опроса, которые уже используют ИИ (сумма трёх ответов), а не доля фирм. «С года» это год, когда в секторе начинается уровень 1: 2026 + округлённое (50 − среднее) / темп, где темп 3, 6 или 12 пунктов в год, но не раньше 2027 года, если сектор ниже 50%. Выделен выбранный сценарий." : "Values marked ≈ are read off the paper's figure; the others are quoted in its text. For software it is the share of survey respondents who already use AI (three answers added up), not of firms. “From” is the year level 1 starts in the sector: 2026 + rounded (50 − mean) / pace, with a pace of 3, 6 or 12 points a year, and no earlier than 2027 while the sector is below 50%. The chosen scenario is in bold.";
     return `<div class="dis-tbl"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div><p class="dis-cap">${esc(cap)}</p>`;
   }
   function renderDis() {

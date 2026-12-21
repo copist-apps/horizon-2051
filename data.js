@@ -1729,35 +1729,46 @@ H.indById = Object.fromEntries(H.INDUSTRIES.map(i => [i.id, i]));
   };
   /* [firm value quoted in the paper's text, employment value quoted in the text]; everything else is read off the figure */
   H.BTOS_EXACT = { "51": [true, true], "54": [true, false], "61": [true, false], "52": [true, false], "sw": [true, false] };
-  H.CAL = { pace: 6, target: 50, from: 2026 };
+  H.CAL = { pace: { slow: 3, base: 6, fast: 12 }, target: 50, from: 2026 }; /* pace: percentage points a year */
   const SEC = { SCI: "54", AGR: "11", MFG: "31-33", TRN: "48-49", RET: "44-45", FSV: "72", WST: "56", LVS: "11", VET: "54", MEA: "31-33", POU: "11", PVT: "54", PPR: "31-33", FSH: "11", AQU: "11", FPR: "42",
     SWD: "sw", MCH: "31-33", GAM: "51", EXT: "21", PWR: "22", ECN: "23", CHD: "54", SEM: "31-33", SME: "31-33", DSN: "54", BLD: "23", CIV: "23", TRD: "23", FAC: "56",
     AMB: "62", HOS: "62", CAR: "62", PHM: "31-33", K12: "61", HED: "61", OTH: "61", BNK: "52", SEC: "52", INS: "52", ACC: "54", AUT: "81", ELE: "81", IND: "81", HOM: "23", PRT: "42" };
   const AIK = ["LLM", "ML", "CV", "BIO", "GEN", "AGT", "SIM"];
+  /* Years until a sector reaches the target share, for one pace scenario. At least one year for a sector
+     still below the target: the 2026 picture is survey data and must not depend on the future pace. */
+  H.calLag = (rate, scen) => rate >= H.CAL.target ? 0 : Math.max(1, Math.round((H.CAL.target - rate) / H.CAL.pace[scen]));
   H.INDUSTRIES.forEach(i => {
     const sec = SEC[i.id], v = H.BTOS[sec];
     if (!v) throw new Error("no BTOS sector for " + i.id);
     const vals = v.filter(x => x != null), rate = vals.reduce((p, c) => p + c, 0) / vals.length;
-    const lag = Math.max(0, Math.round((H.CAL.target - rate) / H.CAL.pace));
-    i.cal = { sec, rate: Math.round(rate * 10) / 10, lag, half: Math.ceil(lag / 2), enter: H.CAL.from + lag };
+    i.cal = { sec, rate: Math.round(rate * 10) / 10 };
+    Object.keys(H.CAL.pace).forEach(sc => {
+      const lag = H.calLag(rate, sc);
+      i.cal[sc] = { lag, half: Math.ceil(lag / 2), enter: H.CAL.from + lag };
+    });
   });
+  /* tk.steps: the original path (base scenario). tk.adj[scenario]: the path after the survey adjustment, in calendar
+     years; missing when the rule does not touch the task. The scenario speed is applied to the original years first,
+     the sector delay is added after that, so the pace is not counted twice. */
   acts.forEach(a => {
-    const c = H.indById[a.ind].cal;
+    const cal = H.indById[a.ind].cal;
     a.tasks.forEach(tk => {
-      tk.steps0 = tk.steps.map(p => p.slice());
-      if (!c.lag || !tk.tech.some(k => AIK.includes(k))) return;
       const s0 = tk.steps[0][1];
-      if (s0 >= 2) return;
-      let prev = H.CAL.from;
-      const out = [[0, 0]];
-      if (s0 === 1) { out.push([c.enter, 1]); prev = c.enter; }
-      for (let k = 1; k < tk.steps.length; k++) {
-        const y = Math.max(tk.steps[k][0] + c.half, prev + 1, c.enter); /* never before the sector itself gets there */
-        if (y > 2051) break;
-        out.push([y, tk.steps[k][1]]); prev = y;
-      }
-      tk.steps = out;
-      tk.cal = { lag: c.lag, from: s0 };
+      tk.adj = {};
+      if (s0 >= 2 || !tk.tech.some(k => AIK.includes(k))) return;
+      Object.keys(H.CAL.pace).forEach(sc => {
+        const c = cal[sc];
+        if (!c.lag) return;
+        let prev = H.CAL.from;
+        const out = [[0, 0]];
+        if (s0 === 1) { out.push([c.enter, 1]); prev = c.enter; }
+        for (let k = 1; k < tk.steps.length; k++) {
+          const own = H.CAL.from + Math.ceil((tk.steps[k][0] - H.CAL.from) / H.SCEN[sc] - 1e-9);
+          const y = Math.max(own + c.half, prev + 1, c.enter); /* never before the sector itself gets there */
+          out.push([y, tk.steps[k][1]]); prev = y;
+        }
+        tk.adj[sc] = out;
+      });
     });
   });
   acts.forEach(a => (a.case = H.indById[a.ind].case));

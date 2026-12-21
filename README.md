@@ -16,7 +16,7 @@ An interactive learning simulation of how AI and robots could change human work 
 ## What is on the map
 
 - **Chains:** rice, livestock, poultry, fish, software with machines and games, energy, microelectronics, construction, repair, health, education, finance. Each chain runs from its start to its end and every step is split into tasks (cognitive or physical, routine or not).
-- **Views:** cards, chain, matrix, sunburst, treemap and constellations, plus a year slider (2026–2051) and three paces of change.
+- **Views:** cards, chain, matrix, sunburst, treemap and constellations, plus a year slider (2026–2051) and three paces of change (AI adoption by sector at 3, 6 or 12 points a year).
 - **Passive play:** the years run once by themselves, five seconds each, when the dynamics chart scrolls into view. Any change you make stops it; it does not start if the system asks for reduced motion.
 - **Filters:** by branch, NAICS sector, level, AI type (computation or machines) and free-text search.
 - **Export:** CSV, Markdown, two kinds of Mermaid, JSON and a Cypher script for Neo4j, for the current selection or the whole set.
@@ -49,7 +49,7 @@ Open `http://localhost:8051/`.
 ## Data and method
 
 - **Taxonomy:** NAICS 2022 and SOC 2018. Every code was checked against the official Census tables; matching a code to an activity is a judgement and can be debatable.
-- **2026 baseline:** adjusted by sector using the Census Bureau's Business Trends and Outlook Survey (Nov 2025 – Jan 2026), see the working paper [CES-WP-26-25](https://www.census.gov/library/working-papers/2026/adrm/CES-WP-26-25.html), and the [Stack Overflow Developer Survey 2025](https://survey.stackoverflow.co/2025/ai) for software. The rule and every sector's numbers are in the disclaimer. The pace (6 points a year) and the 50% threshold are assumptions.
+- **2026 baseline:** adjusted by sector using the Census Bureau's Business Trends and Outlook Survey (Nov 2025 – Jan 2026), see the working paper [CES-WP-26-25](https://www.census.gov/library/working-papers/2026/adrm/CES-WP-26-25.html), and the [Stack Overflow Developer Survey 2025](https://survey.stackoverflow.co/2025/ai) for software. The rule and every sector's numbers are in the disclaimer. The pace (3, 6 or 12 points a year, depending on the scenario) and the 50% threshold are assumptions.
 - **After 2026:** options suggested by AI, not checked by experts.
 
 ## License
