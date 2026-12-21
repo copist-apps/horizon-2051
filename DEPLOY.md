@@ -19,7 +19,7 @@ The script copies `style.css`, `data.js`, `core.js`, `views.js` and `app.js`, an
 - **Netlify:** drag the `dist` folder onto netlify.com/drop, or run `netlify deploy --dir dist --prod`.
 - **Your own server:** any nginx or Caddy will do, just serve the files; turn on gzip or brotli.
 
-Size: about 256 KB of scripts and styles (about 80 KB compressed), 112 KB of fonts, and a social-preview image of about 70 KB.
+Size: about 400 KB of page, scripts and styles (about 115 KB compressed), about 95 KB of fonts, and a social-preview image of about 85 KB.
 
 ## 3. Check the link preview
 Preview debuggers cache their results, so check after deploying:

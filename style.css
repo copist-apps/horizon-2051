@@ -131,8 +131,9 @@ h1 { margin: 0; font-size: 40px; line-height: 1.05; font-weight: 700; letter-spa
 .dc { position: relative; cursor: ew-resize; touch-action: none; border-radius: 6px; overflow: hidden; background: var(--soft); }
 .dc svg { width: 100%; height: 100%; display: block; }
 .dl { fill: var(--c); stroke: #fff; stroke-width: .6; vector-effect: non-scaling-stroke; }
-.dcur { stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.dcur { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
 .dc-flag { position: absolute; top: 4px; transform: translateX(-50%); background: var(--ink); color: #fff; font: 600 12px var(--mono); padding: 1px 6px; border-radius: 6px; pointer-events: none; }
+.playing .dcur, .playing .dc-flag { transition: left .65s linear; }
 .dc-x { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--mute); font-family: var(--mono); padding-top: 2px; }
 .dyn-r { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
 .ds-head { font-size: 15px; margin-bottom: 4px; }

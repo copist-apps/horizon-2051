@@ -58,9 +58,10 @@
   }
 
   /* ---------- dynamics chart ---------- */
+  let pts = [];
   function renderDyn() {
     const acts = H.visible(false), n = acts.length || 1, Wd = 260, Hd = 100;
-    const pts = [];
+    pts = [];
     for (let y = H.Y0; y <= H.Y1; y++) {
       const s = [0, 0, 0, 0];
       acts.forEach(a => H.shares(a, y).forEach((v, i) => (s[i] += v / n)));
@@ -76,15 +77,17 @@
       });
       svg += `<path class="dl lv${k}" d="${top}${bot.reverse().join("")}Z"/>`;
     }
-    const cx = ((S.year - H.Y0) / (H.Y1 - H.Y0)) * Wd;
-    svg += `<line class="dcur" x1="${cx}" x2="${cx}" y1="0" y2="${Hd}"/>`;
     $("#dchart").innerHTML = `<div class="dc-y"><span>100%</span><span>50%</span><span>0%</span></div>` +
       `<div class="dc" id="dc"><svg viewBox="0 0 ${Wd} ${Hd}" preserveAspectRatio="none" role="img" aria-label="${esc(H.t("dyn"))}">${svg}</svg>` +
-      `<span class="dc-flag" style="left:${(cx / Wd) * 100}%">${S.year}</span></div>` +
+      `<span class="dcur"></span><span class="dc-flag"></span></div>` +
       `<div class="dc-x">${H.MILESTONES.map(y => `<span>${y}</span>`).join("")}</div>`;
-    const cur = pts[S.year - H.Y0], cnt = [0, 0, 0, 0];
-    acts.forEach(a => cnt[H.hl(a)]++);
-    const ai = Math.round(H.aiShare(cur));
+  }
+  function renderDynYear() {
+    const cur = pts[S.year - H.Y0], ai = Math.round(H.aiShare(cur)), left = ((S.year - H.Y0) / (H.Y1 - H.Y0)) * 100 + "%";
+    $("#dchart").classList.toggle("playing", !!timer);
+    $("#dchart .dcur").style.left = $("#dchart .dc-flag").style.left = left;
+    $("#dchart .dc-flag").textContent = S.year;
+    $("#dsum").setAttribute("aria-live", timer ? "off" : "polite");
     $("#dsum").innerHTML = `<div class="ds-head"><b>${S.year}</b> · ${H.t("aiTakes")} <b>${ai}%</b> ${H.t("time")}<small title="${esc(H.t("aiHint"))}"> ⓘ</small></div>` +
       H.LEVELS.map(l => `<div class="ds-row">${H.badge(l.n, "sm")}<span>${esc(H.x(l.name))}</span><b>${Math.round(cur[l.n])}%</b></div>`).join("");
   }
@@ -106,7 +109,7 @@
     if (!S.cal) return ru ? "Поправка выключена: показаны исходные оценки." : "Adjustment is off: original estimates are shown.";
     const use = ru ? `Использование ИИ ≈ ${String(c.rate).replace(".", ",")}% (${where}, ${src}).` : `AI use ≈ ${c.rate}% (${where}, ${src}).`;
     if (!c.lag) return use + (ru ? " Сдвига нет." : " No delay.");
-    return use + (ru ? ` Задачи с ИИ-вычислениями получают уровень 1 с ${c.enter} года.` : ` Tasks driven by AI compute reach level 1 from ${c.enter}.`);
+    return use + (ru ? ` Задачи с ИИ-вычислениями получают уровень 1 не раньше ${c.enter} года (базовый темп).` : ` Tasks driven by AI compute reach level 1 no earlier than ${c.enter} (base pace).`);
   }
   function renderDrawer() {
     const dr = $("#drawer"), a = S.sel && H.byId[S.sel];
@@ -169,7 +172,7 @@
     const head = ru ? ["Сектор (NAICS)", "Фирмы, %", "Занятые, %", "Среднее, %", "Задержка, лет", "Уровень 1 с", "Наши отрасли"] : ["Sector (NAICS)", "Firms, %", "Employment, %", "Mean, %", "Delay, years", "Level 1 from", "Our branches"];
     const body = rows.map(r => `<tr><td>${esc(H.x(H.BTOS_NAMES[r.sec]))}${r.sec === "sw" ? "" : ` <span class="mono">${esc(r.sec)}</span>`}</td><td>${n(r.v[0], r.ex[0])}</td><td>${n(r.v[1], r.ex[1])}</td>` +
       `<td>${String(Math.round(r.rate * 10) / 10).replace(".", ru ? "," : ".")}</td><td>${r.lag}</td><td>${H.CAL.from + r.lag}</td><td class="tl">${esc(r.inds.join(", "))}</td></tr>`).join("");
-    const cap = ru ? "Значения со знаком ≈ считаны с рисунка работы, остальные названы в её тексте. Для ПО это доля разработчиков, а не фирм. Задержка = округлённое (50 − среднее) / 6." : "Values marked ≈ are read off the paper's figure; the others are quoted in its text. For software it is the share of developers, not firms. Delay = rounded (50 − mean) / 6.";
+    const cap = ru ? "Значения со знаком ≈ считаны с рисунка работы, остальные названы в её тексте. Для ПО это доля участников опроса, которые уже используют ИИ (сумма трёх ответов), а не доля фирм. Задержка = округлённое (50 − среднее) / 6." : "Values marked ≈ are read off the paper's figure; the others are quoted in its text. For software it is the share of survey respondents who already use AI (three answers added up), not of firms. Delay = rounded (50 − mean) / 6.";
     return `<div class="dis-tbl"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div><p class="dis-cap">${esc(cap)}</p>`;
   }
   function renderDis() {
@@ -186,28 +189,62 @@
   }
 
   /* ---------- main render ---------- */
-  function render() {
-    document.body.classList.toggle("pat", S.patterns);
-    $("#year").value = S.year;
-    $("#yout").textContent = S.year;
+  function renderPlay() {
     $("#play").textContent = timer ? "❚❚ " + H.t("stop") : "▶ " + H.t("play");
     $("#play").setAttribute("aria-pressed", String(!!timer));
-    setStatic();
+  }
+  /* only what depends on the year: a play step */
+  function renderYear() {
+    $("#year").value = S.year;
+    $("#yout").textContent = S.year;
     $("#tip").hidden = true;
-    renderLegend(); renderInds(); renderTabs(); renderDyn(); renderViews(); renderDrawer(); renderExport(); renderDis(); renderIntro();
+    renderPlay(); renderLegend(); renderDynYear(); renderViews(); renderDrawer();
+  }
+  /* everything: the page was changed by hand, so passive play is over */
+  function render(keepPassive) {
+    if (keepPassive !== true) endPassive();
+    document.body.classList.toggle("pat", S.patterns);
+    setStatic();
+    renderInds(); renderTabs(); renderDyn(); renderYear(); renderExport(); renderDis(); renderIntro();
     $("#patterns").checked = S.patterns;
   }
   H.render = render;
 
   /* ---------- play ---------- */
-  function stopPlay() { clearInterval(timer); timer = null; }
+  /* Passive play: one run from the first year, started when the dynamics chart scrolls into view.
+     Any change made by hand ends it for good (see render); scrolling away, a dialog, a hidden tab,
+     a tooltip or keyboard focus on the map only hold it. Not started when reduced motion is requested. */
+  const STEP = 650;
+  let passive = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let auto = false, rewound = false;
+  function startPlay(isAuto) { stopPlay(); auto = isAuto; timer = setInterval(step, STEP); }
+  function stopPlay() { clearInterval(timer); timer = null; auto = false; }
+  function endPassive() { passive = false; if (auto) stopPlay(); }
+  function held() {
+    const f = document.activeElement;
+    return document.hidden || IN.open || D.open || X.open || !$("#tip").hidden || !!(f && f.closest("#panes, #legend"));
+  }
+  function step() {
+    if (auto && held()) return;
+    if (auto && !rewound) { rewound = true; S.year = H.Y0; }
+    else if (S.year < H.Y1) S.year++;
+    renderYear();
+    if (S.year >= H.Y1) { if (auto) passive = false; stopPlay(); renderPlay(); }
+  }
   function togglePlay() {
     if (timer) { stopPlay(); render(); return; }
     if (S.year >= H.Y1) S.year = H.Y0;
-    timer = setInterval(() => { if (S.year >= H.Y1) { stopPlay(); } else S.year++; render(); }, 650);
-    render();
+    startPlay(false); render();
   }
-  const matchReduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function watchChart() {
+    if (!passive || !window.IntersectionObserver) return;
+    new IntersectionObserver((es, io) => {
+      if (!passive) { io.disconnect(); return; }
+      const seen = es[es.length - 1].intersectionRatio >= .6;
+      if (seen && !timer) { startPlay(true); renderPlay(); }
+      else if (!seen && auto) { stopPlay(); renderPlay(); }
+    }, { threshold: .6 }).observe($("#dchart"));
+  }
 
   /* ---------- events ---------- */
   document.addEventListener("click", e => {
@@ -238,7 +275,7 @@
     if ((el = t.closest("[data-view2]"))) { S.view2 = el.dataset.view2; render(); return; }
     if ((el = t.closest("[data-scen]"))) { S.scen = el.dataset.scen; render(); return; }
     if ((el = t.closest("[data-kindv]"))) { S.kind = el.dataset.kindv; render(); return; }
-    if ((el = t.closest("[data-lang]"))) { S.lang = el.dataset.lang; H.syncLangUrl(S.lang); render(); return; }
+    if ((el = t.closest("[data-lang]"))) { S.lang = el.dataset.lang; H.syncLangUrl(S.lang); render(true); return; }
     if ((el = t.closest("[data-ms]"))) { S.year = +el.dataset.ms; stopPlay(); render(); return; }
     if (t.closest("#play")) { togglePlay(); return; }
     if (t.closest("#reset")) { S.cases = new Set(H.CASES.map(c => c.id)); S.levels = new Set([0, 1, 2, 3]); S.inds = new Set(H.INDUSTRIES.map(i => i.id)); S.kind = "all"; S.q = ""; S.extras = true; $("#q").value = ""; render(); return; }
@@ -354,7 +391,8 @@
   // static milestone ticks
   $("#ticks").innerHTML = H.MILESTONES.map(y => `<button data-ms="${y}" style="left:${((y - H.Y0) / (H.Y1 - H.Y0)) * 100}%">${y}</button>`).join("");
   $("#year").min = H.Y0; $("#year").max = H.Y1;
-  render();
+  render(true);
+  watchChart();
   $("#intro-dis").focus();
   window.__ready = true;
 })();

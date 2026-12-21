@@ -1718,7 +1718,7 @@ H.indById = Object.fromEntries(H.INDUSTRIES.map(i => [i.id, i]));
      "sw" is the Stack Overflow Developer Survey 2025: 79% of developers use AI tools. */
   H.BTOS = {
     "51": [38, 54], "54": [34, 45], "61": [31, 40], "52": [30, 41], "62": [21, 26], "56": [17, 22], "42": [14, 21], "22": [14, 29],
-    "44-45": [13, 15], "31-33": [13, 18], "81": [10, 19], "23": [10, 17], "72": [8.5, 12], "21": [8, 12], "48-49": [8, 26], "11": [5.5, null], "sw": [79, null]
+    "44-45": [13, 15], "31-33": [13, 18], "81": [10, 19], "23": [10, 17], "72": [8.5, 12], "21": [8, 12], "48-49": [8, 26], "11": [5.5, null], "sw": [78.5, null]
   };
   H.BTOS_NAMES = {
     "51": ["Информация", "Information"], "54": ["Профессиональные услуги", "Professional services"], "61": ["Образование", "Education"], "52": ["Финансы и страхование", "Finance and insurance"],
@@ -1752,7 +1752,7 @@ H.indById = Object.fromEntries(H.INDUSTRIES.map(i => [i.id, i]));
       const out = [[0, 0]];
       if (s0 === 1) { out.push([c.enter, 1]); prev = c.enter; }
       for (let k = 1; k < tk.steps.length; k++) {
-        const y = Math.max(tk.steps[k][0] + c.half, prev + 1);
+        const y = Math.max(tk.steps[k][0] + c.half, prev + 1, c.enter); /* never before the sector itself gets there */
         if (y > 2051) break;
         out.push([y, tk.steps[k][1]]); prev = y;
       }
